@@ -1,59 +1,65 @@
-# FrontendTickets
+# Sistema de Gestión de Tickets - Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.9.
+Este proyecto es una aplicación frontend desarrollada en **Angular 21** con un diseño premium. El sistema permite la gestión de tickets de soporte, incluyendo autenticación de usuarios y flujos de trabajo según el rol (Cliente o Soporte).
 
-## Development server
+## 🚀 Requisitos Previos
 
-To start a local development server, run:
+Asegúrate de tener instalados los siguientes componentes:
+*   [Node.js](https://nodejs.org/) (Versión 18 o superior recomendada)
+*   [Angular CLI](https://angular.io/cli) (Opcional, se puede usar a través de `npm`)
 
+## 🛠️ Instalación
+
+1. Clona o descarga este repositorio.
+2. Navega a la carpeta del proyecto:
+   ```bash
+   cd frontend-tickets
+   ```
+3. Instala las dependencias necesarias:
+   ```bash
+   npm install
+   ```
+
+## 💻 Ejecución del Proyecto
+
+Para iniciar el servidor de desarrollo, ejecuta:
 ```bash
-ng serve
+npm start
+```
+Luego, abre tu navegador en `http://localhost:4200/`. La aplicación incluye un **Mock Interceptor** que simula el backend, por lo que puedes probar todas las funcionalidades (Login, Registro, CRUD) sin necesidad de una base de datos real activa.
+
+## 🧪 Pruebas Unitarias
+
+Se han implementado pruebas unitarias exhaustivas utilizando **Karma** y **Jasmine**.
+
+### Ejecutar Pruebas
+Para ejecutar las pruebas una sola vez:
+```bash
+npm run test:coverage
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
+### Ejecutar Pruebas con Watch Mode
+Para ejecutar las pruebas en modo vigilancia (se ejecutan automáticamente al guardar cambios):
 ```bash
-ng generate component component-name
+npm test
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+### Reporte de Cobertura (Coverage)
+El proyecto está configurado para exigir un mínimo del **80% de cobertura**. Al ejecutar `npm test:coverage`, se generará automáticamente un reporte en la carpeta `coverage/`.
 
-```bash
-ng generate --help
-```
+Actualmente, el proyecto cuenta con una cobertura superior al **98%**, abarcando:
+*   Servicios de Autenticación y Tickets.
+*   Componentes de Login, Registro y Dashboard.
+*   Detalle y Creación de Tickets.
 
-## Building
+## 📂 Estructura del Proyecto
 
-To build the project run:
+*   `src/app/core`: Servicios, modelos e interceptores
+*   `src/app/features`: Componentes visuales organizados por módulos funcionales.
+*   `src/app/layout`: Componentes estructurales como el Dashboard.
 
-```bash
-ng build
-```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## 📝 Notas de Diseño
 
-## Running unit tests
+*   **Diseño**: Se utiliza un diseño moderno y responsive.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

@@ -1,0 +1,349 @@
+<div class="p-6 sm:p-10 max-w-7xl mx-auto">
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-slate-800 tracking-tight">Tickets</h1>
+      <p class="mt-1 text-sm text-slate-500">{{ store.totalCount() }} tickets registrados</p>
+    </div>
+
+    <!-- Botón Crear solo para CLIENTE -->
+    @if (userRole() === 'CLIENTE') {
+    <button (click)="openCreateModal()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold
+               shadow-md shadow-blue-600/20 hover:bg-blue-700 transition-all active:scale-95 cursor-pointer">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd"
+          d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+          clip-rule="evenodd" />
+      </svg>
+      Crear Ticket
+    </button>
+    }
+  </div>
+
+  <!-- Loading -->
+  @if (store.loading() && !showModal()) {
+  <div class="flex flex-col items-center justify-center py-20">
+    <div class="w-10 h-10 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
+    <p class="mt-4 text-sm text-slate-500">Cargando tickets...</p>
+  </div>
+  }
+
+  <!-- Error -->
+  @if (store.error()) {
+  <div class="flex items-center gap-3 p-4 rounded-xl bg-red-50 border border-red-200 mb-6">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500 shrink-0" viewBox="0 0 20 20"
+      fill="currentColor">
+      <path fill-rule="evenodd"
+        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+        clip-rule="evenodd" />
+    </svg>
+    <p class="text-sm text-red-700 font-medium">{{ store.error() }}</p>
+    <button (click)="store.loadTickets()"
+      class="ml-auto text-sm text-red-600 hover:text-red-800 font-semibold underline cursor-pointer">
+      Reintentar
+    </button>
+  </div>
+  }
+
+  <!-- Table -->
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left">
+        <thead>
+          <tr class="border-b border-slate-100 bg-slate-50/60">
+            <th class="px-6 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">ID</th>
+            <th class="px-6 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Título</th>
+            <th class="px-6 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Estado</th>
+            <th class="px-6 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Prioridad</th>
+            <th class="px-6 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Usuarios</th>
+            <th class="px-6 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
+              Comentarios</th>
+            @if (userRole() !== 'CLIENTE') {
+            <th class="px-6 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">Acciones
+            </th>
+            }
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          @for (ticket of store.tickets(); track ticket.id) {
+          <tr class="hover:bg-slate-50/50 transition-colors duration-150">
+            <td class="px-6 py-4">
+              <span class="text-xs font-mono text-slate-400">{{ ticket.id.substring(0, 8) }}</span>
+            </td>
+            <td class="px-6 py-4">
+              <div class="max-w-xs">
+                <p class="text-sm font-semibold text-slate-800">{{ ticket.title }}</p>
+                <p class="text-xs text-slate-500 line-clamp-1">{{ ticket.description }}</p>
+              </div>
+            </td>
+            <td class="px-6 py-4">
+              <span
+                [class]="'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border ' + getStatusClass(ticket.status)">
+                {{ ticket.status }}
+              </span>
+            </td>
+            <td class="px-6 py-4">
+              <span
+                [class]="'inline-flex items-center px-2.5 py-1 rounded-full text-[10px] uppercase font-extrabold ' + getPriorityClass(ticket.priority)">
+                {{ ticket.priority }}
+              </span>
+            </td>
+            <td class="px-6 py-4">
+              <div class="text-[10px] space-y-0.5">
+                <p><span class="text-slate-400 font-bold uppercase">Solicitante: </span><span class="text-slate-700">{{
+                    ticket.user.name }}</span></p>
+                <p><span class="text-slate-400 font-bold uppercase">Asignado: </span><span class="text-slate-700">{{
+                    ticket.assignee?.name || 'Sin asignar' }}</span></p>
+              </div>
+            </td>
+
+            <!-- Columna Comentarios -->
+            <td class="px-6 py-4 text-center">
+              <button (click)="openCommentsModal(ticket)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold
+                       text-blue-600 bg-blue-50 border border-blue-100
+                       hover:bg-blue-100 hover:border-blue-200
+                       transition-all duration-200 cursor-pointer active:scale-95">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24"
+                  stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                </svg>
+                Ver
+              </button>
+            </td>
+
+            @if (userRole() !== 'CLIENTE') {
+            <td class="px-6 py-4 text-right">
+              <button (click)="openEditModal(ticket)"
+                class="p-2 rounded-lg text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition-all cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                  stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+              </button>
+            </td>
+            }
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- Modal: Crear Ticket / Editar Estado            -->
+  <!-- ═══════════════════════════════════════════════ -->
+  @if (showModal() && (modalType() === 'CREATE' || modalType() === 'EDIT')) {
+  <div id="ticket-form-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200">
+
+      <div class="px-8 py-6 border-b border-slate-100 flex items-center justify-between">
+        <h2 class="text-xl font-bold text-slate-800">
+          {{ modalType() === 'CREATE' ? 'Nuevo Ticket de Soporte' : 'Actualizar Estado' }}
+        </h2>
+        <button (click)="closeModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-8">
+        @if (error()) {
+        <div id="modal-error" class="mb-4 p-3 rounded-xl bg-red-50 border border-red-100 text-xs text-red-600 font-bold text-center">
+          {{ error() }}
+        </div>
+        }
+        <form [formGroup]="ticketForm" class="space-y-5">
+          @if (modalType() === 'CREATE') {
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1">¿Qué está
+              pasando?</label>
+            <input type="text" formControlName="title" placeholder="Título corto del problema"
+              class="w-full px-5 py-3 rounded-2xl border border-slate-200 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1">Detalles
+              adicionales</label>
+            <textarea formControlName="description" rows="4" placeholder="Describe el error lo mejor posible..."
+              class="w-full px-5 py-3 rounded-2xl border border-slate-200 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-sm resize-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1">Prioridad</label>
+            <div class="grid grid-cols-3 gap-3">
+              <label
+                class="relative flex items-center justify-center p-3 rounded-2xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition-all has-[:checked]:bg-blue-50 has-[:checked]:border-blue-200 has-[:checked]:text-blue-700">
+                <input type="radio" formControlName="priority" value="LOW" class="sr-only">
+                <span class="text-xs font-bold">Baja</span>
+              </label>
+              <label
+                class="relative flex items-center justify-center p-3 rounded-2xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition-all has-[:checked]:bg-blue-50 has-[:checked]:border-blue-200 has-[:checked]:text-blue-700">
+                <input type="radio" formControlName="priority" value="MEDIUM" class="sr-only">
+                <span class="text-xs font-bold">Media</span>
+              </label>
+              <label
+                class="relative flex items-center justify-center p-3 rounded-2xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition-all has-[:checked]:bg-blue-50 has-[:checked]:border-blue-200 has-[:checked]:text-blue-700">
+                <input type="radio" formControlName="priority" value="HIGH" class="sr-only">
+                <span class="text-xs font-bold">Alta</span>
+              </label>
+            </div>
+          </div>
+          } @else {
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 text-center">Cambiar
+              estado del ticket</label>
+            <select formControlName="status"
+              class="w-full px-5 py-4 rounded-2xl border border-slate-200 bg-white text-sm font-bold text-center">
+              <option value="OPEN">Abierto</option>
+              <option value="IN_PROGRESS">En Progreso</option>
+              <option value="RESOLVED">Resuelto</option>
+              <option value="REJECTED">Rechazado</option>
+            </select>
+          </div>
+          }
+        </form>
+      </div>
+
+      <div class="px-8 py-6 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3">
+        <button (click)="closeModal()"
+          class="px-6 py-3 rounded-2xl text-sm font-bold text-slate-500 hover:bg-slate-200 transition-colors cursor-pointer">Cancelar</button>
+        <button (click)="onSubmit()" [disabled]="ticketForm.invalid || store.loading()"
+          class="px-8 py-3 rounded-2xl bg-blue-600 text-white text-sm font-bold shadow-lg shadow-blue-600/20 hover:bg-blue-700 transition-all active:scale-95 disabled:opacity-50 cursor-pointer">
+          {{ modalType() === 'CREATE' ? 'Enviar Ticket' : 'Guardar Estado' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+  }
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- Modal: Eliminar Ticket                         -->
+  <!-- ═══════════════════════════════════════════════ -->
+  @if (showModal() && modalType() === 'DELETE') {
+  <div id="ticket-delete-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
+      <div class="p-8 text-center">
+        <div class="w-20 h-20 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-6">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-800 mb-2">Confirmar Eliminación</h2>
+        <p class="text-slate-500">¿Estás seguro de que deseas eliminar este ticket?</p>
+      </div>
+      <div class="px-8 py-6 bg-slate-50 border-t border-slate-100 flex items-center justify-center gap-4">
+        <button (click)="closeModal()" class="px-6 py-2.5 rounded-2xl text-sm font-bold text-slate-500 hover:bg-slate-200 transition-colors cursor-pointer">Cancelar</button>
+        <button (click)="confirmDelete()" class="px-8 py-2.5 rounded-2xl bg-red-500 text-white text-sm font-bold shadow-lg shadow-red-500/20 hover:bg-red-600 transition-all cursor-pointer">Eliminar</button>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- Modal: Comentarios                             -->
+  <!-- ═══════════════════════════════════════════════ -->
+  @if (showModal() && modalType() === 'COMMENTS') {
+  <div id="ticket-comments-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div
+      class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden border border-slate-200 flex flex-col max-h-[85vh]">
+
+      <!-- Header -->
+      <div class="px-8 py-6 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-xl font-bold text-slate-800">Comentarios</h2>
+          <p class="text-xs text-slate-400 mt-0.5 font-mono">{{ selectedTicket()?.title }}</p>
+        </div>
+        <button (click)="closeModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Comments List -->
+      <div class="flex-1 overflow-y-auto px-8 py-6 space-y-4">
+
+        @if (commentsLoading()) {
+        <div class="flex items-center justify-center py-10">
+          <div class="w-6 h-6 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
+        </div>
+        }
+
+        @if (!commentsLoading() && comments().length === 0) {
+        <div class="flex flex-col items-center justify-center py-12 text-slate-400">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 mb-3 text-slate-200" fill="none" viewBox="0 0 24 24"
+            stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          </svg>
+          <p class="text-sm font-medium">No hay comentarios aún</p>
+          <p class="text-xs mt-1">Sé el primero en comentar</p>
+        </div>
+        }
+
+        @for (comment of comments(); track comment.id) {
+        <div class="flex gap-3">
+          <!-- Avatar -->
+          <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center shrink-0 mt-0.5">
+            <span class="text-xs font-bold text-blue-600 uppercase">{{ comment.user?.name?.charAt(0) || '?' }}</span>
+          </div>
+          <!-- Bubble -->
+          <div class="flex-1 min-w-0">
+            <div class="bg-slate-50 rounded-2xl rounded-tl-lg px-5 py-3.5 border border-slate-100">
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="text-xs font-bold text-slate-700">{{ comment.user?.name || 'Anónimo' }}</span>
+
+                @if (comment.created_at) {
+                <span class="text-[10px] text-slate-400 ml-auto">{{ comment.created_at | date:'dd/MM/yyyy HH:mm'
+                  }}</span>
+                }
+              </div>
+              <p class="text-sm text-slate-600 leading-relaxed">{{ comment.content }}</p>
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+
+      <!-- New Comment Input (solo CLIENTE y SOPORTE) -->
+      @if (canAddComment()) {
+      <div class="px-8 py-5 bg-slate-50 border-t border-slate-100 shrink-0">
+        <div class="flex gap-3">
+          <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center shrink-0">
+            <span class="text-xs font-bold text-white uppercase">{{ authService.currentUser()?.name?.charAt(0) }}</span>
+          </div>
+          <div class="flex-1 flex gap-2">
+            <textarea [value]="newComment()" (input)="updateNewComment($event)" placeholder="Escribe un comentario..."
+              rows="1" class="flex-1 px-4 py-2.5 rounded-2xl border border-slate-200 bg-white text-sm resize-none
+                     focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500
+                     transition-all"></textarea>
+            <button (click)="sendComment()" [disabled]="!newComment().trim() || commentsLoading()" class="px-5 py-2.5 rounded-2xl bg-blue-600 text-white text-sm font-bold
+                     shadow-lg shadow-blue-600/20 hover:bg-blue-700
+                     transition-all active:scale-95 disabled:opacity-40 cursor-pointer
+                     flex items-center gap-1.5 shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              </svg>
+              Enviar
+            </button>
+          </div>
+        </div>
+      </div>
+      } @else {
+      <div class="px-8 py-4 bg-slate-50 border-t border-slate-100 shrink-0">
+        <p class="text-xs text-slate-400 text-center font-medium">Solo los perfiles CLIENTE y SOPORTE pueden agregar
+          comentarios</p>
+      </div>
+      }
+
+    </div>
+  </div>
+  }
+
+</div>

@@ -1,0 +1,73 @@
+<div class="min-h-screen flex items-center justify-center bg-slate-50 p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-xl shadow-blue-900/5 p-8 sm:p-10">
+
+        <div class="text-center mb-10">
+            <div
+                class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-600/5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-blue-600" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold text-slate-800">Crea tu cuenta</h1>
+            <p class="text-sm text-slate-500 mt-2">Empieza a gestionar tus tickets de forma eficiente</p>
+        </div>
+
+        @if (error()) {
+        <div class="mb-6 p-4 rounded-xl bg-red-50 border border-red-100 flex items-center gap-3">
+            <p id="register-error" class="text-sm text-red-700 font-medium">{{ error() }}</p>
+        </div>
+        }
+
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-4">
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Nombre
+                    Completo</label>
+                <input type="text" formControlName="name" placeholder="Ej. Juan Pérez"
+                    class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all text-sm">
+            </div>
+
+            <div>
+                <label
+                    class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Email</label>
+                <input type="email" formControlName="email" placeholder="nombre@empresa.com"
+                    class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all text-sm">
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label
+                        class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Contraseña</label>
+                    <input type="password" formControlName="password" placeholder="••••••••"
+                        class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all text-sm">
+                </div>
+                <div>
+                    <label
+                        class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Confirmar</label>
+                    <input type="password" formControlName="confirmPassword" placeholder="••••••••"
+                        class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all text-sm">
+                </div>
+            </div>
+
+            @if (registerForm.errors?.['mismatch'] && registerForm.get('confirmPassword')?.touched) {
+            <p id="mismatch-error" class="text-[10px] text-red-500 font-bold ml-1">Las contraseñas no coinciden</p>
+            }
+
+            <button type="submit" [disabled]="registerForm.invalid || loading()"
+                class="w-full mt-4 py-4 rounded-2xl bg-blue-600 text-white font-bold text-sm shadow-lg shadow-blue-600/30 hover:bg-blue-700 active:scale-[0.98] transition-all disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer">
+                @if (loading()) {
+                <div class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                }
+                Registrarse
+            </button>
+        </form>
+
+        <p class="text-center mt-8 text-sm text-slate-500">
+            ¿Ya tienes una cuenta?
+            <a routerLink="/login"
+                class="text-blue-600 font-bold hover:underline decoration-2 underline-offset-4">Inicia Sesión</a>
+        </p>
+
+    </div>
+</div>
